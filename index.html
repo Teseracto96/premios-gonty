@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premios GONTY · Votaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Silkscreen&display=swap" rel="stylesheet">
+<script>
+  // ===== CONFIGURACIÓN =====
+  // Pega aquí la URL de tu Web App de Google Apps Script (ver README.md).
+  // Sin URL, el formulario no puede guardar votos.
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx8k_3niXLHTc4KNKocvshbVv3ZcmYFuaemozYXEfzaCnyzd_mlavNiXbB1PU8-vfXm/exec"; // ej. "https://script.google.com/macros/s/AKfy.../exec"
+</script>
+<style>
+:root{
+  --noche:#080318; --placa:#0A041C; --frente:#14082E; --escalon:#1E0C40;
+  --morado:#6A2BD9; --halo:#9646FF; --oro:#FFBE50; --oro-claro:#FFE296; --brillo:#FFFAE4;
+  --dorado:#FFCA68; --cian:#28DCFF; --violeta:#A66BFA; --magenta:#FF50C8; --rosa:#F17DBD;
+  --blanco:#F5F0FF;
+  --font:'Bahnschrift','Barlow Semi Condensed','Arial Narrow',sans-serif;
+  --pixel:'Silkscreen',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);font-weight:700;color:var(--blanco);
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(150,70,255,.22), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 100%, rgba(106,43,217,.25), transparent 70%),
+    var(--noche);
+  min-height:100vh;
+}
+/* Nieve escasa */
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:4px;height:4px;background:var(--blanco);opacity:.5;
+  animation:fall linear infinite;image-rendering:pixelated}
+.snow i:nth-child(3n){background:var(--cian);opacity:.6}
+.snow i:nth-child(4n){background:var(--rosa);opacity:.5}
+@keyframes fall{to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+
+/* Marco de esquinas cian */
+.frame{position:fixed;inset:clamp(10px,2.5vmin,26px);pointer-events:none;z-index:50}
+.frame span{position:absolute;width:34px;height:34px;border:3px solid var(--cian);
+  filter:drop-shadow(0 0 6px var(--cian))}
+.frame .tl{top:0;left:0;border-right:0;border-bottom:0}
+.frame .tr{top:0;right:0;border-left:0;border-bottom:0}
+.frame .bl{bottom:0;left:0;border-right:0;border-top:0}
+.frame .br{bottom:0;right:0;border-left:0;border-top:0}
+
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px) 140px}
+
+.hero img{width:100%;display:block;border-radius:6px;image-rendering:pixelated}
+.tagline{text-align:center;margin:22px 0 6px;font-size:clamp(14px,2vw,20px);
+  letter-spacing:.28em;text-shadow:0 0 10px #8C3CFF}
+.sub{text-align:center;font-weight:600;font-size:14px;letter-spacing:.16em;opacity:.7}
+
+/* Paneles */
+.panel{background:rgba(10,4,28,.9);border:2px solid var(--c,var(--cian));border-radius:10px;
+  box-shadow:0 0 14px color-mix(in srgb,var(--c,var(--cian)) 45%,transparent), inset 0 0 18px rgba(0,0,0,.5);
+  position:relative}
+.panel::before,.panel::after{content:"";position:absolute;width:8px;height:8px;background:var(--magenta);
+  box-shadow:0 0 6px var(--magenta)}
+.panel::before{top:-4px;left:-4px}.panel::after{bottom:-4px;right:-4px}
+
+.voter{margin:34px auto 10px;max-width:620px;padding:22px 24px;--c:var(--cian)}
+.voter label{display:block;font-size:14px;letter-spacing:.14em;margin-bottom:10px;text-shadow:0 0 8px var(--cian)}
+.voter input{width:100%;padding:14px 16px;font:inherit;font-size:18px;letter-spacing:.06em;
+  color:var(--blanco);background:var(--frente);border:2px solid #3a2470;border-radius:6px;outline:none;text-transform:uppercase}
+.voter input:focus{border-color:var(--cian);box-shadow:0 0 10px rgba(40,220,255,.5)}
+.voter small{display:block;margin-top:10px;font-weight:600;font-size:12px;letter-spacing:.08em;opacity:.65}
+
+/* Categorías */
+.cat{margin-top:56px;scroll-margin-top:24px}
+.cat-banner{width:100%;display:block;border-radius:8px;border:2px solid var(--c);
+  box-shadow:0 0 16px color-mix(in srgb,var(--c) 50%,transparent)}
+.cat-desc{margin:14px 0 18px;text-align:center;font-size:15px;letter-spacing:.22em;color:var(--c);
+  text-shadow:0 0 10px color-mix(in srgb,var(--c) 70%,transparent)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid.people{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.grid.wide{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
+.opt{position:relative;cursor:pointer;display:block}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.card{display:flex;flex-direction:column;height:100%;background:rgba(10,4,28,.92);
+  border:2px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:10px;overflow:hidden;
+  transition:transform .15s, box-shadow .15s, border-color .15s}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;filter:saturate(.85) brightness(.82);transition:filter .15s}
+.people .card img{aspect-ratio:1;object-fit:cover;border-radius:50%;width:72%;margin:18px auto 4px;
+  border:3px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.card .name{padding:12px 10px;text-align:center;font-size:15px;letter-spacing:.11em;
+  text-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent);border-top:2px solid color-mix(in srgb,var(--c) 35%,transparent);margin-top:auto}
+.people .card .name{border-top:0}
+.opt:hover .card{transform:translateY(-3px);border-color:var(--c)}
+.opt:hover .card img{filter:none}
+.opt input:focus-visible + .card{outline:3px dashed var(--cian);outline-offset:3px}
+.opt input:checked + .card{border-color:var(--c);transform:translateY(-3px);
+  box-shadow:0 0 0 2px var(--c),0 0 26px color-mix(in srgb,var(--c) 70%,transparent)}
+.opt input:checked + .card img{filter:none}
+.opt input:checked + .card .name{background:color-mix(in srgb,var(--c) 22%,transparent)}
+/* Trofeo pixel de seleccionado */
+.badge{position:absolute;top:8px;right:8px;width:34px;height:34px;display:none;z-index:2;
+  filter:drop-shadow(0 0 6px #FFA032)}
+.opt input:checked ~ .badge{display:block}
+
+/* Barra inferior */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(transparent,rgba(8,3,24,.96) 30%);
+  padding:28px 16px 18px}
+.bar-in{max-width:1100px;margin:0 auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center}
+.dots{display:flex;gap:8px}
+.dots a{width:22px;height:22px;border:2px solid var(--c);background:transparent;display:block;
+  box-shadow:0 0 6px color-mix(in srgb,var(--c) 50%,transparent)}
+.dots a.on{background:var(--c)}
+.count{font-size:14px;letter-spacing:.14em}
+button.send{font-family:var(--pixel);font-size:18px;color:#34102E;background:var(--oro);
+  border:0;padding:14px 26px;cursor:pointer;letter-spacing:.06em;
+  box-shadow:4px 4px 0 #781E6E,0 0 18px rgba(255,140,40,.6);transition:transform .1s}
+button.send:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 #781E6E,0 0 24px rgba(255,140,40,.8)}
+button.send:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 #781E6E}
+button.send:disabled{filter:grayscale(.8) brightness(.6);cursor:not-allowed}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(8,3,24,.85);display:none;place-items:center;padding:20px}
+.modal.show{display:grid}
+.modal .panel{max-width:520px;width:100%;padding:30px 26px;text-align:center;--c:var(--dorado)}
+.modal h2{font-family:var(--pixel);font-weight:400;font-size:26px;color:var(--oro);
+  text-shadow:3px 3px 0 #781E6E,0 0 14px #FF8C28;margin-bottom:14px}
+.modal p{font-size:16px;letter-spacing:.06em;line-height:1.5}
+.modal ul{list-style:none;margin:16px 0;text-align:left;font-size:14px;letter-spacing:.08em}
+.modal li{padding:6px 0;border-bottom:1px solid #2a1650}
+.modal li b{color:var(--c2)}
+.modal .row{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.ghost{font:inherit;letter-spacing:.12em;color:var(--blanco);background:transparent;border:2px solid #5a3a9a;padding:12px 20px;cursor:pointer}
+.ghost:hover{border-color:var(--cian)}
+
+.card .name{min-height:62px;display:flex;align-items:center;justify-content:center}
+@media (max-width:600px){
+  .grid,.grid.people,.grid.wide{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card .name{font-size:12px;letter-spacing:.06em;padding:8px 6px;min-height:52px}
+  .cat{margin-top:40px}.cat-desc{font-size:12px;letter-spacing:.14em}
+  .bar{padding:18px 10px 12px}.bar-in{gap:10px}
+  .dots a{width:16px;height:16px}.count{font-size:12px}
+  button.send{font-size:14px;padding:11px 16px}
+  .badge{width:26px;height:26px}
+}
+footer{text-align:center;margin-top:70px;font-weight:600;font-size:13px;letter-spacing:.16em;opacity:.6}
+.warn{max-width:620px;margin:20px auto 0;padding:12px 16px;font-size:13px;letter-spacing:.06em;--c:var(--magenta);display:none}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+
+<main>
+  <header class="hero">
+    <img src="img/banner_titulo.jpg" alt="GON · Pixelada Navidad · Votaciones">
+    <p class="tagline">VOTA POR LO MEJOR DEL AÑO EN GON</p>
+    <p class="sub">PREMIOS GONTY · LA GALA DE PREMIOS DE LA COMUNIDAD</p>
+  </header>
+
+  <div class="panel warn" id="warn">Falta configurar <b>SCRIPT_URL</b> en el HTML: los votos todavía no se pueden guardar.</div>
+
+  <section class="panel voter">
+    <label for="voter">TU NOMBRE O GAMERTAG EN GON</label>
+    <input id="voter" maxlength="40" autocomplete="nickname" placeholder="EJ. CHARLIESENSEI">
+    <small>UN VOTO POR PERSONA. USA EL MISMO NOMBRE QUE EN DISCORD O WHATSAPP.</small>
+  </section>
+
+  <form id="form" novalidate></form>
+
+  <footer>PARTE DE PIXELADA NAVIDAD · EN NUESTRO DISCORD</footer>
+</main>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="dots" id="dots"></div>
+    <span class="count" id="count">0 / 7 CATEGORÍAS</span>
+    <button class="send" id="send" disabled>ENVIAR VOTO</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="panel"><div id="modalBody"></div></div>
+</div>
+
+<!-- Trofeo pixel (sprite simplificado) -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="trophy" viewBox="0 0 12 14" shape-rendering="crispEdges">
+    <path fill="#34102E" d="M2 0h8v1h2v4h-1v1h-1v1h-1v1h-1v2h1v1h1v3H2v-3h1v-1h1V8H3V7H2V6H1V5H0V1h2z"/>
+    <path fill="#FFBE50" d="M3 1h6v5H8v1H4V6H3z"/>
+    <path fill="#FFE296" d="M3 1h2v5H4V6H3z"/>
+    <path fill="#964818" d="M8 1h1v5H8z"/>
+    <path fill="#CE8028" d="M1 2h1v3H1zM10 2h1v3h-1zM5 8h2v2H5zM3 11h6v2H3z"/>
+    <path fill="#28DCFF" d="M5 3h2v2H5z"/>
+    <path fill="#FFFAE4" d="M5 3h1v1H5z"/>
+  </symbol>
+</svg>
+
+<script>
+// ====== DATOS: categorías y nominados (colores de la guía de estilo) ======
+const CATS = [
+  {id:'juego_del_anio', titulo:'Juego del año', color:'#FFCA68', banner:'img/banner_anio.jpg',
+   desc:'EL JUEGO QUE MÁS DISFRUTÓ LA COMUNIDAD', layout:'',
+   noms:[['Crimson Desert','anio_crimson'],['Peak','anio_peak'],['Gears of War: E-Day','anio_gears'],['Dressmaker','anio_dressmaker'],
+         ['Zelda: Ocarina of Time Remake','anio_zelda'],['GTA VI','anio_gta'],['Phantom Blade Zero','anio_phantom']]},
+  {id:'juego_de_chill', titulo:'Juego de chill', color:'#28DCFF', banner:'img/banner_chill.jpg',
+   desc:'PARA PASARLA BIEN SIN COMPETIR', layout:'',
+   noms:[['Gamble With Your Friends','chill_gamble'],['Crimson Desert','chill_crimson'],['Peak','chill_peak'],['Mimic Party','chill_mimic'],['Minecraft','chill_minecraft']]},
+  {id:'juego_singleplayer', titulo:'Juego singleplayer', color:'#C496FF', banner:'img/banner_single.jpg',
+   desc:'LA MEJOR AVENTURA EN SOLITARIO', layout:'',
+   noms:[['Cult of the Lamb','single_cult'],['Zelda: Ocarina of Time Remake','single_zelda'],['Crimson Desert','single_crimson'],
+         ['Balatro','single_balatro'],['S.T.A.L.K.E.R. 2','single_stalker'],['GTA VI','single_gta']]},
+  {id:'juego_competitivo', titulo:'Juego competitivo', color:'#FF50C8', banner:'img/banner_competitivo.jpg',
+   desc:'EL QUE MÁS NOS ENGANCHÓ A COMPETIR', layout:'',
+   noms:[['Rocket League','competitivo_rocket'],['Fortnite','competitivo_fortnite'],['Roblox','competitivo_roblox'],
+         ['League of Legends','competitivo_lol'],['Counter-Strike 2','competitivo_cs2']]},
+  {id:'miembro_del_anio', titulo:'Miembro del año', color:'#F17DBD', banner:'img/banner_miembro.jpg',
+   desc:'QUIEN MÁS APORTÓ A LA COMUNIDAD', layout:'people',
+   noms:[['Many Manito','miembro_many'],['CharlieSensei','miembro_charlie'],['Rohin','miembro_rohin'],['Dessrrossa','miembro_dessrrossa']]},
+  {id:'momento_gamer', titulo:'Momento gamer del año', color:'#50D9D0', banner:'img/banner_gamer.jpg',
+   desc:'LO QUE NOS VOLÓ LA CABEZA', layout:'wide',
+   noms:[['El token de One Piece en Fortnite','gamer_token_op'],['El tráiler del remake de KOTOR','gamer_kotor'],['LoL 2','gamer_lol2'],['La salida de GTA VI','gamer_gta']]},
+  {id:'momento_comunidad', titulo:'Momento de la comunidad', color:'#F5F0FF', banner:'img/banner_comunidad.jpg',
+   desc:'LO QUE PASÓ ENTRE NOSOTROS', layout:'wide',
+   noms:[['Los panas consiguiendo el token','comunidad_token'],['El baneo del Charlie','comunidad_baneo'],
+         ['Rohin casi se nos va por la salmonella y el dengue','comunidad_rohin'],['Many religioso y Luto a dieta','comunidad_many_luto']]},
+];
+
+const $ = s => document.querySelector(s);
+const form = $('#form'), dots = $('#dots'), sendBtn = $('#send'), voterIn = $('#voter');
+
+// ====== Render ======
+CATS.forEach(c => {
+  const sec = document.createElement('section');
+  sec.className = 'cat'; sec.id = c.id; sec.style.setProperty('--c', c.color);
+  sec.innerHTML = `
+    <img class="cat-banner" src="${c.banner}" alt="${c.titulo.toUpperCase()}">
+    <p class="cat-desc">${c.desc}</p>
+    <div class="grid ${c.layout}" role="radiogroup" aria-label="${c.titulo}">
+      ${c.noms.map(([n,img],i)=>`
+        <label class="opt">
+          <input type="radio" name="${c.id}" value="${n}">
+          <span class="card"><img src="img/nom/${img}.jpg" alt="" loading="lazy"><span class="name">${n.toUpperCase()}</span></span>
+          <svg class="badge"><use href="#trophy"/></svg>
+        </label>`).join('')}
+    </div>`;
+  form.appendChild(sec);
+  const d = document.createElement('a');
+  d.href = '#'+c.id; d.title = c.titulo; d.style.setProperty('--c', c.color); d.dataset.cat = c.id;
+  dots.appendChild(d);
+});
+
+// ====== Estado ======
+const voted = () => { try { return localStorage.getItem('gonty_votado'); } catch(e){ return null; } };
+function update(){
+  let n = 0;
+  CATS.forEach(c => {
+    const on = !!form.querySelector(`input[name="${c.id}"]:checked`);
+    dots.querySelector(`[data-cat="${c.id}"]`).classList.toggle('on', on);
+    if (on) n++;
+  });
+  $('#count').textContent = `${n} / ${CATS.length} CATEGORÍAS`;
+  sendBtn.disabled = !(n === CATS.length && voterIn.value.trim().length >= 2) || !!voted();
+  if (voted()) sendBtn.textContent = 'YA VOTASTE';
+}
+form.addEventListener('change', e => {
+  update();
+  // Avanza a la siguiente categoría sin voto
+  const idx = CATS.findIndex(c => c.id === e.target.name);
+  const next = CATS.slice(idx+1).find(c => !form.querySelector(`input[name="${c.id}"]:checked`));
+  if (next) setTimeout(()=>document.getElementById(next.id).scrollIntoView({behavior:'smooth'}), 350);
+});
+voterIn.addEventListener('input', update);
+
+// ====== Modal ======
+function modal(html){ $('#modalBody').innerHTML = html; $('#modal').classList.add('show'); }
+function closeModal(){ $('#modal').classList.remove('show'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.dataset.close) closeModal(); });
+
+function getVotes(){
+  const v = {};
+  CATS.forEach(c => v[c.id] = form.querySelector(`input[name="${c.id}"]:checked`)?.value || '');
+  return v;
+}
+
+sendBtn.addEventListener('click', () => {
+  const v = getVotes();
+  modal(`<h2>¿CONFIRMAS?</h2>
+    <p>${voterIn.value.trim().toUpperCase()}, ESTOS SON TUS VOTOS:</p>
+    <ul>${CATS.map(c=>`<li style="--c2:${c.color}"><b>${c.titulo.toUpperCase()}:</b> ${v[c.id].toUpperCase()}</li>`).join('')}</ul>
+    <div class="row"><button class="ghost" data-close="1">CAMBIAR</button><button class="send" id="confirm">ENVIAR</button></div>`);
+  $('#confirm').onclick = submit;
+});
+
+async function submit(){
+  if (!SCRIPT_URL){ modal(`<h2>UPS</h2><p>EL FORMULARIO AÚN NO ESTÁ CONECTADO. AVÍSALE A UN ADMIN.</p><div class="row"><button class="ghost" data-close="1">CERRAR</button></div>`); return; }
+  const btn = $('#confirm'); btn.disabled = true; btn.textContent = 'ENVIANDO…';
+  const payload = { votante: voterIn.value.trim(), votos: getVotes(), agente: navigator.userAgent.slice(0,120) };
+  try {
+    const r = await fetch(SCRIPT_URL, { method:'POST', body: JSON.stringify(payload) }); // text/plain: sin preflight
+    const j = await r.json();
+    if (j.ok){
+      try { localStorage.setItem('gonty_votado', payload.votante); } catch(e){}
+      update();
+      modal(`<h2>¡VOTO GUARDADO!</h2><p>GRACIAS POR VOTAR, ${payload.votante.toUpperCase()}.<br>Y EL GONTY ES PARA… LO SABRÁS EN LA GALA.</p><div class="row"><button class="ghost" data-close="1">CERRAR</button></div>`);
+    } else if (j.error === 'duplicado'){
+      modal(`<h2>YA HAY UN VOTO</h2><p>YA EXISTE UN VOTO CON EL NOMBRE <b>${payload.votante.toUpperCase()}</b>. SI NO FUISTE TÚ, AVÍSALE A UN ADMIN.</p><div class="row"><button class="ghost" data-close="1">CERRAR</button></div>`);
+    } else throw new Error(j.error || 'error');
+  } catch(err){
+    modal(`<h2>NO SE PUDO ENVIAR</h2><p>REVISA TU CONEXIÓN E INTÉNTALO DE NUEVO.</p><div class="row"><button class="ghost" data-close="1">CERRAR</button></div>`);
+  }
+}
+
+// ====== Arranque ======
+if (!SCRIPT_URL) $('#warn').style.display = 'block';
+if (voted()) voterIn.value = voted();
+update();
+
+// Nieve escasa
+const snow = $('#snow');
+for (let i=0;i<28;i++){
+  const f = document.createElement('i');
+  f.style.left = Math.random()*100+'%';
+  f.style.animationDuration = (9+Math.random()*12)+'s';
+  f.style.animationDelay = (-Math.random()*20)+'s';
+  if (Math.random()<.4) f.style.width = f.style.height = '6px';
+  snow.appendChild(f);
+}
+</script>
+</body>
+</html>
